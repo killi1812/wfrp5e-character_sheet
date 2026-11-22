@@ -13,19 +13,25 @@ import (
 func LoadConfig() {
 	zap.S().Debugf("Loading env variables")
 
-	if err := godotenv.Load("../../.env"); err != nil {
-		zap.S().DPanicf("Env load err = %+v\n", err)
-		zap.S().Infof("Can't load config using real env")
+	if err := godotenv.Load(".env"); err != nil {
+		if errFallback := godotenv.Load("../../.env"); errFallback != nil {
+			zap.S().Infof("No .env file loaded (.env / ../../.env), using environment variables")
+		}
 	}
 
 	// App config
 	Port = loadInt("PORT")
+	if Port <= 0 {
+		Port = 8080
+		zap.S().Infof("PORT not set or invalid, defaulting to %d", Port)
+	}
 
 	// Secrets
 	AccessKey = loadString("ACCESS_KEY")
 	RefreshKey = loadString("REFRESH_KEY")
 
 	MongoConn = loadString("MONGO_CONN")
+	CookieSecure = strings.TrimSpace(os.Getenv("COOKIE_SECURE"))
 
 	zap.S().Debugf("Finished loading env variables")
 }

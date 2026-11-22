@@ -2,6 +2,7 @@ package auth
 
 import (
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/killi1812/wfrp5e-character_sheet/app"
@@ -46,16 +47,33 @@ func (c *AuthCtn) RegisterEndpoints(api *gin.RouterGroup) {
 	protected.DELETE("/sessions/:uuid", c.revokeSession)
 }
 
+func isSecureRequest(c *gin.Context) bool {
+	if strings.EqualFold(app.CookieSecure, "true") {
+		return true
+	}
+	if strings.EqualFold(app.CookieSecure, "false") {
+		return false
+	}
+	if c.Request.TLS != nil {
+		return true
+	}
+	if proto := c.GetHeader("X-Forwarded-Proto"); proto != "" {
+		firstProto := strings.TrimSpace(strings.Split(proto, ",")[0])
+		if strings.EqualFold(firstProto, "https") {
+			return true
+		}
+	}
+	return false
+}
+
 func setRefreshTokenCookie(c *gin.Context, refreshToken string) {
-	secure := gin.Mode() == gin.ReleaseMode || c.Request.TLS != nil
 	c.SetSameSite(http.SameSiteLaxMode)
-	c.SetCookie("refresh_token", refreshToken, int(30*24*time.Hour/time.Second), "/api/auth", "", secure, true)
+	c.SetCookie("refresh_token", refreshToken, int(30*24*time.Hour/time.Second), "/api/auth", "", isSecureRequest(c), true)
 }
 
 func clearRefreshTokenCookie(c *gin.Context) {
-	secure := gin.Mode() == gin.ReleaseMode || c.Request.TLS != nil
 	c.SetSameSite(http.SameSiteLaxMode)
-	c.SetCookie("refresh_token", "", -1, "/api/auth", "", secure, true)
+	c.SetCookie("refresh_token", "", -1, "/api/auth", "", isSecureRequest(c), true)
 }
 
 func getContextAuth(c *gin.Context) (uuid.UUID, uuid.UUID) {

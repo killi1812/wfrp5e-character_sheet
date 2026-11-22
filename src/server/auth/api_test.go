@@ -2,6 +2,7 @@ package auth
 
 import (
 	"bytes"
+	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -506,4 +507,48 @@ func TestNewAuthCtn(t *testing.T) {
 
 	ctn := NewAuthCtn()
 	assert.NotNil(t, ctn)
+}
+
+func TestIsSecureRequest(t *testing.T) {
+	prev := app.CookieSecure
+	t.Cleanup(func() { app.CookieSecure = prev })
+
+	t.Run("plain HTTP without proxy header is not secure", func(t *testing.T) {
+		app.CookieSecure = ""
+		w := httptest.NewRecorder()
+		c, _ := gin.CreateTestContext(w)
+		c.Request = httptest.NewRequest(http.MethodPost, "/api/auth/login", nil)
+		assert.False(t, isSecureRequest(c))
+	})
+
+	t.Run("X-Forwarded-Proto https is secure (cloudflared / K8s)", func(t *testing.T) {
+		app.CookieSecure = ""
+		w := httptest.NewRecorder()
+		c, _ := gin.CreateTestContext(w)
+		c.Request = httptest.NewRequest(http.MethodPost, "/api/auth/login", nil)
+		c.Request.Header.Set("X-Forwarded-Proto", "https, http")
+		assert.True(t, isSecureRequest(c))
+	})
+
+	t.Run("direct TLS request is secure", func(t *testing.T) {
+		app.CookieSecure = ""
+		w := httptest.NewRecorder()
+		c, _ := gin.CreateTestContext(w)
+		c.Request = httptest.NewRequest(http.MethodPost, "/api/auth/login", nil)
+		c.Request.TLS = &tls.ConnectionState{}
+		assert.True(t, isSecureRequest(c))
+	})
+
+	t.Run("COOKIE_SECURE env override takes precedence", func(t *testing.T) {
+		w := httptest.NewRecorder()
+		c, _ := gin.CreateTestContext(w)
+		c.Request = httptest.NewRequest(http.MethodPost, "/api/auth/login", nil)
+
+		app.CookieSecure = "true"
+		assert.True(t, isSecureRequest(c))
+
+		c.Request.Header.Set("X-Forwarded-Proto", "https")
+		app.CookieSecure = "false"
+		assert.False(t, isSecureRequest(c))
+	})
 }

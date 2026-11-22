@@ -1,11 +1,11 @@
 version: "3"
 
 vars:
-  BINARY_DIR: ./build
-  # TODO: change project name
+  BINARY_DIR: ../../build
+  BINARY_NAME: wfrp5ecs
   PACKAGE: "github.com/killi1812/wfrp5e-character_sheet"
   PROJECT_DIR: "src"
-  TEST_PCKGS: "./util/... ./auth ./info ./user ./charactersheet"
+  TEST_PCKGS: "./app ./util/... ./auth ./info ./user ./charactersheet"
 
 tasks:
   default:
@@ -36,16 +36,19 @@ tasks:
       LDFLAGS: "-X '{{.PACKAGE}}/app.Build={{.BUILD}}' -X '{{.PACKAGE}}/app.Version={{.VERSION}}' -X '{{.PACKAGE}}/app.CommitHash={{.COMMIT_HASH}}' -X '{{.PACKAGE}}/app.BuildTimestamp={{.BUILD_TIMESTAMP}}'"
     cmds:
       - cmd: mkdir -p {{.BINARY_DIR}}
-      - cmd: go build -ldflags="{{.LDFLAGS}}" -o {{.BINARY_DIR}} .
+      - cmd: go build -ldflags="{{.LDFLAGS}}" -o {{.BINARY_DIR}}/{{.BINARY_NAME}} .
     silent: true
     signal: SIGINT
 
   webapp-build:
-    desc: "Build client app"
+    desc: "Build client app and sync assets for Go embed"
     dir: "./{{.PROJECT_DIR}}/frontend"
     cmds:
       - cmd: npm install
       - cmd: npm run build
+      - cmd: mkdir -p ../server/dist
+      - cmd: find ../server/dist -mindepth 1 -maxdepth 1 ! -name '.gitkeep' -exec rm -rf {} +
+      - cmd: cp -r dist/. ../server/dist/
     signal: SIGINT
     internal: true
     silent: true
@@ -189,7 +192,7 @@ tasks:
     silent: true
 
   d-up:
-    desc: "Start all containers (caddy, client, server, database)"
+    desc: "Start all containers (server, database)"
     cmds:
       - cmd: docker compose up -d
 

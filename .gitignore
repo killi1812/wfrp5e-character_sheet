@@ -22,7 +22,9 @@ temp
 
 # Modules + built files
 node_modules
-dist
+src/frontend/dist
+src/server/dist/*
+!src/server/dist/.gitkeep
 dist-ssr
 *.local
 build

@@ -9,6 +9,7 @@ cmd = "go build -o ./tmp/main ."
 delay = 1000
 exclude_dir = [
   "assets",
+  "dist",
   "tmp",
   "vendor",
   "testdata",

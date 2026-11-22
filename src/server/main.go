@@ -32,5 +32,6 @@ func main() {
 
 	seed.Insert()
 
+	app.SetFrontendFS(frontendSubFS())
 	app.Start()
 }
