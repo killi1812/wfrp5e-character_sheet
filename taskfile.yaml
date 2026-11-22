@@ -1,6 +1,7 @@
 version: "3"
 
 vars:
+  BUILD_DIR: ./build
   BINARY_DIR: ../../build
   BINARY_NAME: wfrp5ecs
   PACKAGE: "github.com/killi1812/wfrp5e-character_sheet"
@@ -217,6 +218,7 @@ tasks:
       BUILD_TIMESTAMP:
         sh: date '+%Y-%m-%dT%H:%M:%S'
     cmds:
+      - cmd: mkdir -p {{.BUILD_DIR}}
       - cmd: >-
           docker build
           --build-arg BUILD="{{.BUILD}}"
@@ -226,6 +228,7 @@ tasks:
           -t "{{.BINARY_NAME}}:{{.VERSION}}"
           -t "{{.BINARY_NAME}}:latest"
           .
+      - cmd: docker save -o {{.BUILD_DIR}}/{{.BINARY_NAME}}-{{.VERSION}}.tar {{.BINARY_NAME}}:{{.VERSION}} {{.BINARY_NAME}}:latest
     silent: false
 
   # _______________________
