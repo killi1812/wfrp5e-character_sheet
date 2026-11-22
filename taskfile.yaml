@@ -176,7 +176,7 @@ tasks:
     desc: "Start docker deps (database)"
     cmds:
       - cmd: "echo Starting docker dependencies"
-      - cmd: docker compose up -d database
+      - cmd: docker compose up -d
     silent: true
 
   dc-stop:
@@ -192,12 +192,12 @@ tasks:
     silent: true
 
   d-up:
-    desc: "Start all containers (server, database)"
+    desc: "Start dev containers (database)"
     cmds:
       - cmd: docker compose up -d
 
   d-down:
-    desc: "Stop and remove all containers"
+    desc: "Stop and remove dev containers"
     cmds:
       - cmd: docker compose down
 
@@ -207,7 +207,7 @@ tasks:
   # |_____________________|
 
   d-build:
-    desc: "Build all docker images with version metadata"
+    desc: "Build app Docker image with version metadata"
     vars:
       BUILD: "prod"
       VERSION:
@@ -218,11 +218,14 @@ tasks:
         sh: date '+%Y-%m-%dT%H:%M:%S'
     cmds:
       - cmd: >-
-          docker compose build
+          docker build
           --build-arg BUILD="{{.BUILD}}"
           --build-arg VERSION="{{.VERSION}}"
           --build-arg COMMIT_HASH="{{.COMMIT_HASH}}"
           --build-arg BUILD_TIMESTAMP="{{.BUILD_TIMESTAMP}}"
+          -t "{{.BINARY_NAME}}:{{.VERSION}}"
+          -t "{{.BINARY_NAME}}:latest"
+          .
     silent: false
 
   # _______________________
