@@ -44,6 +44,9 @@ build
 coverage.out
 *.out
 
+# Spectra Assure local scan reports
+rl-protect*.json
+
 *.local*
 .wolf
 .gemini
