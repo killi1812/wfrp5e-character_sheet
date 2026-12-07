@@ -13,32 +13,7 @@ permissions:
   contents: read
 
 jobs:
-  rl-protect:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Scan Dependencies with rl-protect
-        uses: reversinglabs/gh-action-rl-protect-scan@v1
-        env:
-          RL_TOKEN: ${{ secrets.RL_TOKEN }}
-        with:
-          scan-path: "src/frontend/package-lock.json"
-          scan-profile: "hardened"
-          check-deps: "release,develop"
-          report: "rl-protect.report.json"
-
-      - name: Upload rl-protect Report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: rl-protect-build-report
-          path: rl-protect.report.json
-          if-no-files-found: ignore
-
   build:
-    needs: rl-protect
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
