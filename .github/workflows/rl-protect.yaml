@@ -39,6 +39,7 @@ jobs:
           check-deps: "release,develop,transitive,optional"
           transitive-depth: "1"
           report: "rl-protect.report.json"
+          log-file: "rl-protect.log"
 
       - name: Upload rl-protect Report
         if: always()
